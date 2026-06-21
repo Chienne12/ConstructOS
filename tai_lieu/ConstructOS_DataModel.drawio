@@ -1,0 +1,183 @@
+<mxfile host="app.diagrams.net" agent="ConstructOS" version="24.0.0">
+  <diagram id="constructos-datamodel" name="Quan hệ dữ liệu ConstructOS">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== TIEU DE ===== -->
+        <mxCell id="title" value="ConstructOS — Bản đồ quan hệ dữ liệu giữa các tab (kèm công thức &amp; phần thiếu)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#103E63;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ===== CHU GIAI MAU ===== -->
+        <mxCell id="legend" value="CHÚ GIẢI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=12;align=left;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="300" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_g" value="Đã có &amp; đúng khóa" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="56" y="116" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_y" value="Có nhưng THIẾU khóa nối" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="56" y="150" width="160" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_r" value="Chưa có — cần THÊM MỚI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="56" y="184" width="160" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_note" value="Ghi chú công thức" style="shape=note;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;size=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="232" y="150" width="100" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ENTITIES ===== -->
+
+        <!-- Project (root) -->
+        <mxCell id="e_project" value="&lt;b&gt;PROJECT (Dự án)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;id, name, location&lt;br&gt;startDate, endDate&lt;br&gt;completionPercent (roll-up)&lt;br&gt;&lt;b&gt;contractValueVnd&lt;/b&gt;&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ cần: là NGUỒN LỌC&lt;br&gt;cho toàn app&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="90" width="230" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- WbsNode -->
+        <mxCell id="e_wbs" value="&lt;b&gt;WBS_NODE (Cây công việc)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;code, name, level&lt;br&gt;parentId (cha-con, ∞ sâu)&lt;br&gt;weight, completionPercent&lt;br&gt;dependencies (FS/SS/FF)&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="300" width="230" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Task -->
+        <mxCell id="e_task" value="&lt;b&gt;TASK (Công việc / Kanban)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;id, title, status&lt;br&gt;priority, assignee, due&lt;br&gt;progress, comments&lt;br&gt;category (text tự do)&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId, wbsCode&lt;br&gt;(không biết việc của dự án nào!)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="490" width="240" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- PaymentMilestone -->
+        <mxCell id="e_pm" value="&lt;b&gt;PAYMENT_MILESTONE&lt;/b&gt;&lt;br&gt;(Mốc thanh toán)&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;name, wbsCode, wbsName&lt;br&gt;&lt;b&gt;minProgress&lt;/b&gt; (% điều kiện)&lt;br&gt;value (VND), dueDate&lt;br&gt;status (5 trạng thái)&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId&lt;br&gt;status nên SUY từ %WBS&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="500" width="240" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- RevenueEntry (new) -->
+        <mxCell id="e_rev" value="&lt;b&gt;REVENUE_ENTRY (Ghi nhận DT)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;projectId, milestoneId&lt;br&gt;amountVnd, recognizedAt&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;✚ THÊM MỚI: doanh thu&lt;br&gt;suy từ mốc &quot;đã duyệt/đã TT&quot;&lt;br&gt;(thay revenue cứng 198 tỷ)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="720" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Budget -->
+        <mxCell id="e_budget" value="&lt;b&gt;BUDGET (Dự toán)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;category, subcategory&lt;br&gt;budget, actual, variance&lt;br&gt;overBudgetThreshold%&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId, wbsCode&lt;br&gt;CostCategory chuẩn (5 loại)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="980" y="500" width="240" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- CostEntry -->
+        <mxCell id="e_cost" value="&lt;b&gt;COST_ENTRY (Phiếu chi / Voucher)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;date, desc, category&lt;br&gt;wbsName (text), amount&lt;br&gt;hasAttachment, overBudget&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId, wbsCode&lt;br&gt;CostCategory chuẩn&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="980" y="720" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Invoice -->
+        <mxCell id="e_inv" value="&lt;b&gt;INVOICE (Hóa đơn VAT)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;invoiceNo, date, dueDate&lt;br&gt;partner, type (AR/AP)&lt;br&gt;lineItems, vatRate&lt;br&gt;amount, balance&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: projectId, partnerId&lt;br&gt;milestoneId? (nối nghiệm thu)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="300" width="240" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Receivable / Payable -->
+        <mxCell id="e_arap" value="&lt;b&gt;RECEIVABLE / PAYABLE&lt;/b&gt;&lt;br&gt;(Phải thu / Phải trả)&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;originalAmount, collected/paid&lt;br&gt;&lt;b&gt;balanceVnd ≥ 0&lt;/b&gt;, dueDate&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: partnerId&lt;br&gt;ràng buộc balance≥0&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="510" width="240" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Partner (new) -->
+        <mxCell id="e_partner" value="&lt;b&gt;PARTNER (Đối tác)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;id, kind (Owner/Sub/Supplier)&lt;br&gt;name, userId?&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;✚ THÊM MỚI: gom đối tác&lt;br&gt;(hiện chỉ là chuỗi tên rải rác)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="300" width="200" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- PartnerLedger -->
+        <mxCell id="e_ledger" value="&lt;b&gt;PARTNER_LEDGER (Sổ công nợ)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;partner, role&lt;br&gt;opening / closing balance&lt;br&gt;entries (tăng/giảm)&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: partnerId nối Invoice&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="500" width="200" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Member / Role -->
+        <mxCell id="e_member" value="&lt;b&gt;MEMBER / ROLE (Quản trị)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div align=&quot;left&quot;&gt;name, email, role, status&lt;br&gt;projectsCount&lt;/div&gt;&lt;div align=&quot;left&quot; style=&quot;color:#b85450&quot;&gt;⚠ thiếu: nối RBAC 3 cấp&lt;br&gt;(Tổ chức→Dự án→WBS)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="300" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Membership link concept -->
+        <mxCell id="e_membership" value="&lt;b&gt;MEMBERSHIP&lt;/b&gt;&lt;br&gt;userId × projectId × role&lt;br&gt;assignedWbsIds (Subcontractor)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=middle;fontSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="120" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== RELATIONSHIPS (edges) — nhan dat truc tiep o value ===== -->
+
+        <mxCell id="r_proj_wbs" value="1 ──&lt;∞ chứa WBS" style="endArrow=open;startArrow=none;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_project" target="e_wbs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_wbs_self" value="cha-con (∞ sâu)" style="endArrow=open;html=1;fontSize=10;endFill=1;exitX=0;exitY=0.3;entryX=0;entryY=0.7;" edge="1" parent="1" source="e_wbs" target="e_wbs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="340" />
+              <mxPoint x="600" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="r_wbs_task" value="1 ──&lt;∞  Task.wbsCode  [KHÓA THIẾU]" style="endArrow=open;html=1;fontSize=10;endFill=1;strokeColor=#b85450;strokeWidth=2;fontColor=#b85450;" edge="1" parent="1" source="e_wbs" target="e_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_wbs_pm" value="1 ──&lt;∞  gate theo minProgress" style="endArrow=open;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_wbs" target="e_pm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_wbs_budget" value="1 ──&lt;∞  Budget theo CostCategory" style="endArrow=open;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_wbs" target="e_budget">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_wbs_cost" value="đối chiếu actual" style="endArrow=open;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_budget" target="e_cost">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_pm_rev" value="khi &quot;đã duyệt/đã TT&quot; ⇒ ghi nhận doanh thu" style="endArrow=open;html=1;fontSize=10;endFill=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="1" source="e_pm" target="e_rev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_proj_inv" value="1 ──&lt;∞  Invoice" style="endArrow=open;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_project" target="e_inv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_inv_arap" value="Owner⇒phải thu / Sub/Supplier⇒phải trả" style="endArrow=open;html=1;fontSize=10;endFill=1;" edge="1" parent="1" source="e_inv" target="e_arap">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_partner_inv" value="1 ──&lt;∞  partnerId" style="endArrow=open;html=1;fontSize=10;endFill=1;strokeColor=#b85450;strokeWidth=2;fontColor=#b85450;" edge="1" parent="1" source="e_partner" target="e_inv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_partner_ledger" value="1 ──&lt;∞  sổ theo đối tác" style="endArrow=open;html=1;fontSize=10;endFill=1;strokeColor=#b85450;strokeWidth=2;fontColor=#b85450;" edge="1" parent="1" source="e_partner" target="e_ledger">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_inv_ledger" value="thu/chi ghi vào sổ" style="endArrow=open;html=1;fontSize=10;endFill=1;dashed=1;" edge="1" parent="1" source="e_arap" target="e_ledger">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_member_proj" value="phân quyền 3 cấp" style="endArrow=open;html=1;fontSize=10;endFill=1;dashed=1;" edge="1" parent="1" source="e_membership" target="e_project">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_member_ship" value="" style="endArrow=none;html=1;fontSize=10;dashed=1;" edge="1" parent="1" source="e_member" target="e_membership">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- contractValue reconcile -->
+        <mxCell id="r_reconcile" value="Σ value ↔ contractValue (đối chiếu chênh lệch)" style="endArrow=open;startArrow=open;html=1;fontSize=10;endFill=1;dashed=1;strokeColor=#d79b00;fontColor=#d79b00;" edge="1" parent="1" source="e_pm" target="e_project">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== NOTE BOXES: CONG THUC ===== -->
+        <mxCell id="formula_panel" value="&lt;b&gt;10 CÔNG THỨC TÍNH XUYÊN TAB&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&lt;b&gt;1.&lt;/b&gt; Task→WBS: %hạng mục = avg(%Task thuộc hạng mục)&lt;br&gt;&lt;b&gt;2.&lt;/b&gt; Roll-up WBS: %cha = Σ(%con × weight) → %dự án&lt;br&gt;&lt;b&gt;3.&lt;/b&gt; Tiến độ→TT: %WBS ≥ minProgress ⇒ status &quot;đủ điều kiện&quot;&lt;br&gt;&lt;b&gt;4.&lt;/b&gt; TT→Doanh thu: revenue = Σ value WHERE status ∈ {đã duyệt, đã TT}&lt;br&gt;&lt;b&gt;5.&lt;/b&gt; Variance: variance(WBS) = Budget − Σ CostEntry; vượt ngưỡng% ⇒ cảnh báo&lt;br&gt;&lt;b&gt;6.&lt;/b&gt; Lãi/lỗ: P&amp;L = revenue − Σ CostEntry&lt;br&gt;&lt;b&gt;7.&lt;/b&gt; Hóa đơn→Công nợ: balance = amount − đã thu/trả ≥ 0&lt;br&gt;&lt;b&gt;8.&lt;/b&gt; Sổ công nợ: cuối kỳ = đầu kỳ + Σ tăng − Σ giảm&lt;br&gt;&lt;b&gt;9.&lt;/b&gt; Tuổi nợ: phân nhóm theo dueDate vs hôm nay {chưa đến hạn,1-30,31-60,61-90,&gt;90}&lt;br&gt;&lt;b&gt;10.&lt;/b&gt; Đối chiếu HĐ: Σ milestone.value ↔ Project.contractValue&lt;/div&gt;" style="shape=note;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;size=18;verticalAlign=top;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="540" height="280" as="geometry" />
+        </mxCell>
+
+        <!-- ===== MISSING ZONE ===== -->
+        <mxCell id="missing_zone" value="&lt;b&gt;PHẦN ĐANG THIẾU (cần làm tiếp)&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&lt;b&gt;A. Khóa nối:&lt;/b&gt; thêm projectId/wbsCode cho Task, Budget, CostEntry, Invoice, Milestone.&lt;br&gt;&lt;br&gt;&lt;b&gt;B. Lọc theo dự án toàn app:&lt;/b&gt; project switcher (sidebar) phải lọc dữ liệu MỌI tab. Hiện ghi localStorage nhưng không tab nào đọc.&lt;br&gt;&lt;br&gt;&lt;b&gt;C. Form còn thiếu (phần Admin/PM thiết kế):&lt;/b&gt;&lt;br&gt;• Form tạo Payment Milestone (chọn WBS, %minProgress, value, dueDate)&lt;br&gt;• Form lập Budget theo (WBS × CostCategory)&lt;br&gt;• Form gắn Task ↔ dự án/WBS (thay ô text &quot;Hạng mục&quot; bằng cây WBS)&lt;br&gt;&lt;br&gt;&lt;b&gt;D. Tự động hóa công thức 1-10&lt;/b&gt; thay số hardcode.&lt;br&gt;&lt;br&gt;&lt;b&gt;E. RBAC nối thật:&lt;/b&gt; action theo vai trò 3 cấp (hiện chỉ chặn cứng Subcontractor ở Hạch toán).&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontSize=11;align=center;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="700" width="540" height="300" as="geometry" />
+        </mxCell>
+
+        <!-- ===== TAB GROUPING NOTE ===== -->
+        <mxCell id="tab_map" value="&lt;b&gt;ENTITY hiển thị ở TAB nào&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• Tổng quan: Project, KPI (tổng hợp)&lt;br&gt;• Công việc: Task&lt;br&gt;• Dự án &amp; Tiến độ: Project, WbsNode, Dependency&lt;br&gt;• Tài liệu: Document↔WBS (wbsCode)&lt;br&gt;• Thanh toán: PaymentMilestone, AcceptanceDossier&lt;br&gt;• Hạch toán: Budget, CostEntry, RevenueEntry, P&amp;L&lt;br&gt;• Công nợ: Invoice, Receivable/Payable, PartnerLedger&lt;br&gt;• Quản trị: Member, Role, RBAC&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="620" y="880" width="540" height="180" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

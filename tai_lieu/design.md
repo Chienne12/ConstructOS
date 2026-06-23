@@ -812,3 +812,34 @@ Với mọi khoản công nợ còn dư, nó được phân vào đúng một nh
 Với mọi dự án, doanh thu của dự án bằng tổng giá trị nghiệm thu của các Payment_Milestone ở trạng thái "đã duyệt" hoặc "đã thanh toán".
 
 **Validates: Requirements 24.3**
+
+## Frontend Component Architecture (Cấu trúc thư mục Component)
+
+Hệ thống frontend của ConstructOS áp dụng mô hình tổ chức **Feature-Based Folder Structure (Cấu trúc theo tính năng)** định hướng tới **Vertical Slice Architecture (Kiến trúc lát cắt dọc)**. Thay vì tổ chức theo các tầng kỹ thuật (Horizontal Layers), mã nguồn giao diện được phân tách thành các module độc lập theo miền nghiệp vụ trong thư mục `src/components/constructos/`.
+
+### 1. Sơ đồ cấu trúc thư mục
+Mỗi thư mục nghiệp vụ lớn hoạt động độc lập và chứa toàn bộ logic cần thiết cho tính năng đó:
+
+```text
+src/components/constructos/
+├── app-shell/                 # Khung ứng dụng chính, menu điều hướng và thanh topbar
+├── dashboard/                 # Bảng tổng quan dự án, tiến độ Mini-Gantt & chỉ số tài chính
+├── projects/                  # Quản lý tiến độ WBS và biểu đồ Gantt tương tác
+├── tasks/                     # Bảng Kanban quản lý công việc và gán việc
+├── documents/                 # Hệ thống quản lý thư mục và lưu trữ tài liệu
+├── payments/                  # Quản lý mốc thanh toán và nghiệm thu khối lượng
+├── costing/                   # Báo cáo chi phí dự toán (Budget) vs thực tế (Cost_Entry)
+├── receivables/               # Theo dõi công nợ phải thu (AR) & công nợ phải trả (AP)
+├── team/                      # Quản lý nhân sự và ma trận phân quyền hệ thống
+├── notifications/             # Trung tâm cảnh báo nhắc việc và cài đặt Daily Digest
+├── role-switcher/             # Component chuyển đổi nhanh tài khoản giả lập vai trò
+├── ui-bits.tsx                # Các component UI nguyên tử dùng chung (Avatar, Badge, Pills)
+└── data.ts                    # Dữ liệu mô phỏng nghiệp vụ và các hàm định dạng chung
+```
+
+### 2. Thiết kế chi tiết cho từng Module (Vertical Slice)
+Mỗi module (ví dụ: `tasks/`) tuân thủ cấu trúc phân rã nhằm đảm bảo nguyên tắc co-location, giữ các file ngắn gọn dưới 200–300 dòng:
+- **Component Cha (`tasks-view.tsx`):** Đóng vai trò là entrypoint chính của module, quản lý trạng thái cốt lõi và luồng dữ liệu.
+- **Thư mục con `components/`:** Chứa các component phụ độc lập, chỉ phục vụ cho module nghiệp vụ đó (ví dụ: `task-card.tsx`, `kanban-column.tsx`).
+- **Thư mục con `hooks/` / `api/` (Định hướng tương lai):** Khi kết nối hệ thống backend thực tế, các truy vấn mạng và React Query hooks tương ứng sẽ được cô lập hoàn toàn bên trong module đó để sẵn sàng chuyển đổi thành các dịch vụ độc lập.
+```

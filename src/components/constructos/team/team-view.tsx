@@ -1,40 +1,36 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import {
-  Users,
   UserPlus,
-  Mail,
   Shield,
   Check,
   X,
-  Lock,
   Eye,
   Pencil,
   Trash2,
   CheckCircle2,
   Wallet,
-  FileText,
-  Settings,
-  ChevronDown,
+  Mail,
 } from 'lucide-react'
-import {
-  USERS,
-  PROJECTS,
-  PERMISSION_MATRIX,
-  ROLE_LABELS,
-  ROLE_DESCRIPTIONS,
-  type Role,
-  type User,
-  type PermissionAction,
-} from './data'
-import { Avatar, RoleBadge } from './ui-bits'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
+
+import {
+  USERS,
+  PROJECTS,
+  PERMISSION_MATRIX,
+  ROLE_LABELS,
+  type Role,
+  type PermissionAction,
+} from '../data'
+
+import { MemberRow } from './components/member-row'
+import { RoleCard } from './components/role-card'
 
 const ALL_ROLES: Role[] = ['Super_Admin', 'Admin', 'Owner', 'PM', 'Engineer', 'Subcontractor', 'Accountant', 'Viewer']
 
@@ -46,16 +42,6 @@ const ACTION_ICONS: Record<PermissionAction, React.ReactNode> = {
   approve: <CheckCircle2 className="w-3 h-3" />,
   pay: <Wallet className="w-3 h-3" />,
   invite: <Mail className="w-3 h-3" />,
-}
-
-const ACTION_LABELS: Record<PermissionAction, string> = {
-  view: 'Xem',
-  create: 'Tạo',
-  edit: 'Sửa',
-  delete: 'Xóa',
-  approve: 'Phê duyệt',
-  pay: 'Thanh toán',
-  invite: 'Mời',
 }
 
 export function TeamView() {
@@ -175,11 +161,11 @@ export function TeamView() {
                               <td key={r} className="px-2 py-1.5 text-center">
                                 {allowed ? (
                                   <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-success/15 text-success">
-                                    <Check className="w-3 h-3" />
+                                    <Check className="w-3.5 h-3.5" />
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-muted text-muted-foreground/40">
-                                    <X className="w-3 h-3" />
+                                    <X className="w-3.5 h-3.5" />
                                   </span>
                                 )}
                               </td>
@@ -199,61 +185,5 @@ export function TeamView() {
         </Tabs>
       </div>
     </div>
-  )
-}
-
-function MemberRow({ user }: { user: User }) {
-  const assignedProjects = PROJECTS.filter(() => Math.random() > 0.5).slice(0, 2)
-  return (
-    <div className="px-4 py-2 grid grid-cols-[1fr_180px_220px_140px_100px] gap-3 items-center text-mini row-hover">
-      <div className="flex items-center gap-2 min-w-0">
-        <Avatar initials={user.initials} color={user.color} size={28} />
-        <div className="min-w-0">
-          <div className="font-medium truncate">{user.name}</div>
-          <div className="text-[11px] text-muted-foreground truncate">{user.title}</div>
-        </div>
-      </div>
-      <div>
-        <RoleBadge role={user.role} label={ROLE_LABELS[user.role]} />
-      </div>
-      <div className="text-[11px] text-muted-foreground truncate font-mono">{user.email}</div>
-      <div className="text-[11px] text-muted-foreground truncate">
-        {assignedProjects.length} dự án · {user.role === 'Subcontractor' ? 'giới hạn WBS' : 'toàn quyền theo vai trò'}
-      </div>
-      <div className="flex items-center justify-end gap-1">
-        <button className="w-6 h-6 rounded hover:bg-accent flex items-center justify-center text-muted-foreground hover:text-foreground" title="Phân quyền chi tiết">
-          <Settings className="w-3 h-3" />
-        </button>
-        <button className="w-6 h-6 rounded hover:bg-accent flex items-center justify-center text-muted-foreground hover:text-foreground" title="Gửi email">
-          <Mail className="w-3 h-3" />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function RoleCard({ role, count }: { role: Role; count: number }) {
-  const users = USERS.filter((u) => u.role === role)
-  return (
-    <Card className="p-3">
-      <div className="flex items-center justify-between mb-2">
-        <RoleBadge role={role} label={ROLE_LABELS[role]} />
-        <span className="text-[11px] text-muted-foreground text-mono-num">{count} người</span>
-      </div>
-      <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">{ROLE_DESCRIPTIONS[role]}</p>
-      <div className="space-y-1.5">
-        {users.length === 0 ? (
-          <div className="text-[11px] text-muted-foreground italic">Chưa có thành viên</div>
-        ) : (
-          users.map((u) => (
-            <div key={u.id} className="flex items-center gap-2 text-mini">
-              <Avatar initials={u.initials} color={u.color} size={20} />
-              <span className="flex-1 truncate">{u.name}</span>
-              <span className="text-[10px] text-muted-foreground truncate">{u.title}</span>
-            </div>
-          ))
-        )}
-      </div>
-    </Card>
   )
 }

@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { X, Users, ChevronDown, FolderKanban, Loader2 } from 'lucide-react'
-import { USERS, ROLE_LABELS, ROLE_DESCRIPTIONS, type Role } from './data'
-import { Avatar, RoleBadge } from './ui-bits'
+import { USERS, ROLE_LABELS, ROLE_DESCRIPTIONS, type Role } from '../data'
+import { Avatar, RoleBadge } from '../ui-bits'
 import { Button } from '@/components/ui/button'
 import { getUserProjects } from '@/lib/api'
 
@@ -54,12 +54,12 @@ export function RoleSwitcher({
     if (!userProjects[userId]) {
       setLoadingUsers((prev) => ({ ...prev, [userId]: true }))
       try {
-        const data = await getUserProjects(userId)
-        setUserProjects((prev) => ({ ...prev, [userId]: data }))
+         const data = await getUserProjects(userId)
+         setUserProjects((prev) => ({ ...prev, [userId]: data }))
       } catch (error) {
-        console.error('Failed to load user projects:', error)
+         console.error('Failed to load user projects:', error)
       } finally {
-        setLoadingUsers((prev) => ({ ...prev, [userId]: false }))
+         setLoadingUsers((prev) => ({ ...prev, [userId]: false }))
       }
     }
   }

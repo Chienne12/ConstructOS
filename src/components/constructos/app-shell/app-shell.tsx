@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTheme } from 'next-themes'
 import {
@@ -16,19 +16,18 @@ import {
   Search,
   PanelLeftClose,
   PanelLeft,
-  Plus,
   Settings,
   HelpCircle,
   Sun,
   Moon,
   Building2,
-  CloudSun,
   Volume2,
-  Clock,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Avatar } from './ui-bits'
-import { CreateDropdown } from './create-dropdown'
+import { Avatar } from '../ui-bits'
+import { CreateDropdown } from './components/create-dropdown'
+import { HeaderClock } from './components/header-clock'
+import { HeaderWeather } from './components/header-weather'
 
 export type ViewKey =
   | 'dashboard'
@@ -93,9 +92,7 @@ export function AppShell({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
-      {/* ===================================================== */}
-      {/* SIDEBAR — Notion-style collapsible                     */}
-      {/* ===================================================== */}
+      {/* SIDEBAR — Notion-style collapsible */}
       <aside
         className={cn(
           'flex flex-col border-r border-emerald-800/30 bg-gradient-to-b from-[#064e3b] via-[#022c22] to-[#011c16] text-white transition-[width] duration-200 ease-out',
@@ -215,9 +212,7 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* ===================================================== */}
-      {/* MAIN AREA                                              */}
-      {/* ===================================================== */}
+      {/* MAIN AREA */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* TOPBAR */}
         <header className="h-11 flex items-center gap-2 px-3 border-b border-border bg-background/80 backdrop-blur-sm flex-shrink-0">
@@ -262,15 +257,6 @@ export function AppShell({
           </div>
           <div className="flex-1 overflow-hidden relative w-full h-full flex items-center">
             <div className="absolute whitespace-nowrap animate-marquee flex items-center gap-10">
-              <style>{`
-                @keyframes marquee {
-                  0% { transform: translateX(100%); }
-                  100% { transform: translateX(-100%); }
-                }
-                .animate-marquee {
-                  animation: marquee 35s linear infinite;
-                }
-              `}</style>
               <span className="flex items-center gap-1.5">🚀 <strong className="text-foreground">Dự án Diamond Park:</strong> Hoàn thành đổ bê tông sàn T14 vượt tiến độ 2 ngày.</span>
               <span className="text-muted-foreground/30">|</span>
               <span className="flex items-center gap-1.5">⚠️ <strong className="text-foreground">Thời tiết nắng nóng:</strong> Nhiệt độ cao điểm 39°C tại Hà Nội, chỉ huy trưởng nhắc nhở công nhân bổ sung nước và nghỉ ngơi hợp lý.</span>
@@ -288,51 +274,3 @@ export function AppShell({
     </div>
   )
 }
-
-function HeaderClock() {
-  const [time, setTime] = useState<Date | null>(null)
-
-  useEffect(() => {
-    setTime(new Date())
-    const timer = setInterval(() => {
-      setTime(new Date())
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  if (!time) return null
-
-  const timeStr = time.toLocaleTimeString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  })
-
-  const dateStr = time.toLocaleDateString('vi-VN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short'
-  })
-
-  return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground border-r border-border pr-3 h-5">
-      <Clock className="w-4 h-4 text-primary" />
-      <span className="font-semibold text-foreground tabular-nums">{timeStr}</span>
-      <span className="text-xs text-muted-foreground/60 hidden md:inline">|</span>
-      <span className="text-xs text-muted-foreground/80 hidden md:inline">{dateStr}</span>
-    </div>
-  )
-}
-
-function HeaderWeather() {
-  return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground pl-1.5">
-      <CloudSun className="w-4 h-4 text-amber-500 animate-pulse" />
-      <span className="font-medium text-foreground text-xs md:text-sm">29°C</span>
-      <span className="text-xs text-muted-foreground/70 hidden sm:inline">Hà Nội · Nắng nhẹ</span>
-    </div>
-  )
-}
-
-

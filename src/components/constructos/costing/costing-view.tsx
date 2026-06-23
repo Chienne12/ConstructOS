@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import {
-  Calculator,
   TrendingUp,
   TrendingDown,
   AlertTriangle,
@@ -15,6 +14,11 @@ import {
   PiggyBank,
   Receipt,
 } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { ScrollArea } from '@/components/ui/scroll-area'
+
 import {
   BUDGETS,
   PROJECTS,
@@ -23,21 +27,31 @@ import {
   vndCompact,
   fmtDate,
   type CostCategory,
-  type BudgetRow,
-} from './data'
-import { CategoryPill, Variance, ProgressBar } from './ui-bits'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { ScrollArea } from '@/components/ui/scroll-area'
+} from '../data'
+
+import { CategoryPill, Variance } from '../ui-bits'
+import { KpiCard } from './components/kpi-card'
+import { Row } from './components/reports-row'
 
 const CATEGORIES: CostCategory[] = ['materials', 'labor', 'equipment', 'subcontract', 'overhead']
 
-export function CostingView() {
-  const [selectedProject, setSelectedProject] = useState(PROJECTS[0].id)
-  const [tab, setTab] = useState('budget')
+// Mock cost entries
+const COST_ENTRIES = [
+  { id: 'PC-2026-0156', desc: 'Vật tư thép vằn D14 — Hoàng Phát', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 4_250_000_000, actor: 'Vũ Quang Phú', date: '2026-06-18' },
+  { id: 'PC-2026-0155', desc: 'Bê tông thương phẩm M300 — Sài Gòn', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 2_180_000_000, actor: 'Vũ Quang Phú', date: '2026-06-17' },
+  { id: 'PC-2026-0154', desc: 'Lương thi công tuần 25 — đội tháp A', wbsName: 'Tầng 11–18 (tháp A)', category: 'labor' as CostCategory, amount: 1_850_000_000, actor: 'Vũ Quang Phú', date: '2026-06-16' },
+  { id: 'PC-2026-0153', desc: 'Thuê cẩu tháp QTZ-80 — tuần 25', wbsName: 'Giai đoạn 3 — Thi công phần thân', category: 'equipment' as CostCategory, amount: 420_000_000, actor: 'Vũ Quang Phú', date: '2026-06-15' },
+  { id: 'PC-2026-0152', desc: 'Thanh toán đợt 3 thầu phụ MEP', wbsName: 'Hệ thống MEP thô (T1–T18)', category: 'subcontract' as CostCategory, amount: 5_800_000_000, actor: 'Vũ Quang Phú', date: '2026-06-14' },
+  { id: 'PC-2026-0151', desc: 'Vật tư ống nước PPR — Tisco', wbsName: 'Hệ thống MEP thô (T1–T18)', category: 'materials' as CostCategory, amount: 980_000_000, actor: 'Vũ Quang Phú', date: '2026-06-13' },
+  { id: 'PC-2026-0150', desc: 'Chi phí điện nước hiện trường', wbsName: 'Giai đoạn 3 — Thi công phần thân', category: 'overhead' as CostCategory, amount: 320_000_000, actor: 'Vũ Quang Phú', date: '2026-06-12' },
+  { id: 'PC-2026-0149', desc: 'Vật tư thép vằn D16 — Hòa Phát', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 3_950_000_000, actor: 'Vũ Quang Phú', date: '2026-06-11' },
+  { id: 'PC-2026-0148', desc: 'Lương thi công tuần 24 — đội tháp A', wbsName: 'Tầng 11–18 (tháp A)', category: 'labor' as CostCategory, amount: 1_820_000_000, actor: 'Vũ Quang Phú', date: '2026-06-09' },
+  { id: 'PC-2026-0147', desc: 'Vật tư ván khuôn thép — Tân Tạo', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 1_640_000_000, actor: 'Vũ Quang Phú', date: '2026-06-08' },
+]
 
-  const project = PROJECTS.find((p) => p.id === selectedProject)!
+export function CostingView() {
+  const [selectedProject] = useState(PROJECTS[0].id)
+  const [tab, setTab] = useState('budget')
 
   // Aggregate by WBS
   const byWbs = useMemo(() => {
@@ -359,65 +373,3 @@ export function CostingView() {
     </div>
   )
 }
-
-function KpiCard({
-  label,
-  value,
-  sub,
-  icon,
-  tone,
-}: {
-  label: string
-  value: string
-  sub: string
-  icon: React.ReactNode
-  tone: 'info' | 'success' | 'warning' | 'danger'
-}) {
-  const toneBg = {
-    info: 'bg-info/10 text-info',
-    success: 'bg-success/10 text-success',
-    warning: 'bg-warning/10 text-warning',
-    danger: 'bg-danger/10 text-danger',
-  }[tone]
-  return (
-    <Card className="p-3">
-      <div className="flex items-start justify-between mb-2">
-        <div className={cn('w-7 h-7 rounded-md flex items-center justify-center', toneBg)}>{icon}</div>
-      </div>
-      <div className="text-mono-num text-lg font-semibold tabular-nums tracking-tight">{value}</div>
-      <div className="text-mini font-medium mt-0.5">{label}</div>
-      <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{sub}</div>
-    </Card>
-  )
-}
-
-function Row({ label, value, tone, bold, big }: { label: string; value: string; tone: 'success' | 'danger' | 'neutral'; bold?: boolean; big?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className={cn('text-muted-foreground', bold && 'text-foreground font-medium')}>{label}</span>
-      <span className={cn(
-        'text-mono-num tabular-nums',
-        tone === 'success' && 'text-success',
-        tone === 'danger' && 'text-danger',
-        bold && 'font-semibold',
-        big && 'text-base',
-      )}>
-        {value}
-      </span>
-    </div>
-  )
-}
-
-// Mock cost entries
-const COST_ENTRIES = [
-  { id: 'PC-2026-0156', desc: 'Vật tư thép vằn D14 — Hoàng Phát', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 4_250_000_000, actor: 'Vũ Quang Phú', date: '2026-06-18' },
-  { id: 'PC-2026-0155', desc: 'Bê tông thương phẩm M300 — Sài Gòn', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 2_180_000_000, actor: 'Vũ Quang Phú', date: '2026-06-17' },
-  { id: 'PC-2026-0154', desc: 'Lương thi công tuần 25 — đội tháp A', wbsName: 'Tầng 11–18 (tháp A)', category: 'labor' as CostCategory, amount: 1_850_000_000, actor: 'Vũ Quang Phú', date: '2026-06-16' },
-  { id: 'PC-2026-0153', desc: 'Thuê cẩu tháp QTZ-80 — tuần 25', wbsName: 'Giai đoạn 3 — Thi công phần thân', category: 'equipment' as CostCategory, amount: 420_000_000, actor: 'Vũ Quang Phú', date: '2026-06-15' },
-  { id: 'PC-2026-0152', desc: 'Thanh toán đợt 3 thầu phụ MEP', wbsName: 'Hệ thống MEP thô (T1–T18)', category: 'subcontract' as CostCategory, amount: 5_800_000_000, actor: 'Vũ Quang Phú', date: '2026-06-14' },
-  { id: 'PC-2026-0151', desc: 'Vật tư ống nước PPR — Tisco', wbsName: 'Hệ thống MEP thô (T1–T18)', category: 'materials' as CostCategory, amount: 980_000_000, actor: 'Vũ Quang Phú', date: '2026-06-13' },
-  { id: 'PC-2026-0150', desc: 'Chi phí điện nước hiện trường', wbsName: 'Giai đoạn 3 — Thi công phần thân', category: 'overhead' as CostCategory, amount: 320_000_000, actor: 'Vũ Quang Phú', date: '2026-06-12' },
-  { id: 'PC-2026-0149', desc: 'Vật tư thép vằn D16 — Hòa Phát', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 3_950_000_000, actor: 'Vũ Quang Phú', date: '2026-06-11' },
-  { id: 'PC-2026-0148', desc: 'Lương thi công tuần 24 — đội tháp A', wbsName: 'Tầng 11–18 (tháp A)', category: 'labor' as CostCategory, amount: 1_820_000_000, actor: 'Vũ Quang Phú', date: '2026-06-09' },
-  { id: 'PC-2026-0147', desc: 'Vật tư ván khuôn thép — Tân Tạo', wbsName: 'Tầng 11–18 (tháp A)', category: 'materials' as CostCategory, amount: 1_640_000_000, actor: 'Vũ Quang Phú', date: '2026-06-08' },
-]

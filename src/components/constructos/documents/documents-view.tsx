@@ -2,65 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
-import {
-  FileText,
-  FileImage,
-  FileSpreadsheet,
-  FileVideo,
-  File as FileIcon,
-  Folder,
-  FolderOpen,
-  Plus,
-  Search,
-  Upload,
-  Download,
-  Eye,
-  RotateCw,
-  ZoomIn,
-  ZoomOut,
-  History,
-  Tag as TagIcon,
-  ChevronRight,
-  X,
-} from 'lucide-react'
-import {
-  DOC_FOLDERS,
-  DOC_FILES,
-  fmtDate,
-  fmtRelative,
-  type DocFile,
-  type DocFolder,
-} from './data'
-import { Card } from '@/components/ui/card'
+import { Plus, Search, Upload, Folder } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Avatar } from './ui-bits'
+import { DOC_FOLDERS, DOC_FILES, type DocFile, type DocFolder } from '../data'
 
-const EXT_ICONS = {
-  pdf: { Icon: FileText, color: 'text-danger' },
-  dwg: { Icon: FileImage, color: 'text-info' },
-  dxf: { Icon: FileImage, color: 'text-info' },
-  docx: { Icon: FileText, color: 'text-primary' },
-  xlsx: { Icon: FileSpreadsheet, color: 'text-success' },
-  jpg: { Icon: FileImage, color: 'text-warning' },
-  png: { Icon: FileImage, color: 'text-warning' },
-  mp4: { Icon: FileVideo, color: 'text-purple-600' },
-} as const
-
-const DOC_STATUS_LABELS = {
-  draft: 'Nháp',
-  reviewing: 'Đang duyệt',
-  published: 'Đã phát hành',
-  replaced: 'Đã thay thế',
-} as const
-
-const DOC_STATUS_STYLES = {
-  draft: 'bg-muted text-muted-foreground border-border',
-  reviewing: 'bg-warning/10 text-warning border-warning/30 dark:text-warning',
-  published: 'bg-success/10 text-success border-success/20',
-  replaced: 'bg-muted/50 text-muted-foreground/70 border-border line-through',
-} as const
+import { FolderNode } from './components/folder-node'
+import { FilePreviewPanel } from './components/file-preview-panel'
+import { FolderPreviewPanel } from './components/folder-preview-panel'
+import { EXT_ICONS } from './components/constants'
 
 export function DocumentsView() {
   const [selectedFolder, setSelectedFolder] = useState<string>('f2b')
@@ -135,7 +85,7 @@ export function DocumentsView() {
         {/* Folder tree */}
         <div className="w-[240px] flex-shrink-0 border-r border-border flex flex-col">
           <div className="px-3 py-2 border-b border-border flex items-center justify-between">
-            <span className="text-mini font-semibold">Cây thư mục</span>
+            <span className="text-sm font-bold">Cây thư mục</span>
             <button className="w-5 h-5 rounded hover:bg-accent flex items-center justify-center text-muted-foreground" title="Tạo thư mục tùy chỉnh">
               <Plus className="w-3 h-3" />
             </button>
@@ -217,7 +167,9 @@ export function DocumentsView() {
                   </h2>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4">
                     {files.map((file) => {
-                      const { Icon, color } = EXT_ICONS[file.ext]
+                      const iconConfig = EXT_ICONS[file.ext as keyof typeof EXT_ICONS] || { Icon: Folder, color: 'text-muted-foreground' }
+                      const Icon = iconConfig.Icon
+                      const color = iconConfig.color
                       const isSelected = selectedFile?.id === file.id
                       return (
                         <button
@@ -309,7 +261,9 @@ export function DocumentsView() {
                       </h2>
                       <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4">
                         {files.map((file) => {
-                          const { Icon, color } = EXT_ICONS[file.ext]
+                          const iconConfig = EXT_ICONS[file.ext as keyof typeof EXT_ICONS] || { Icon: Folder, color: 'text-muted-foreground' }
+                          const Icon = iconConfig.Icon
+                          const color = iconConfig.color
                           const isSelected = selectedFile?.id === file.id
                           return (
                             <button
@@ -372,280 +326,5 @@ export function DocumentsView() {
         })()}
       </div>
     </div>
-  )
-}
-
-// ============================================================================
-// FOLDER TREE NODE
-// ============================================================================
-
-function FolderNode({
-  folder,
-  level,
-  selected,
-  onSelect,
-  expanded,
-  onToggle,
-}: {
-  folder: DocFolder
-  level: number
-  selected: string
-  onSelect: (id: string) => void
-  expanded: Set<string>
-  onToggle: (id: string) => void
-}) {
-  const children = DOC_FOLDERS.filter((f) => f.parentId === folder.id)
-  const hasChildren = children.length > 0
-  const isOpen = expanded.has(folder.id)
-  const isSelected = selected === folder.id
-
-  return (
-    <div>
-      <button
-        onClick={() => onSelect(folder.id)}
-        className={cn(
-          'w-full flex items-center gap-1.5 px-1.5 py-1 rounded text-mini hover:bg-accent/60',
-          isSelected && 'bg-primary/10 text-primary hover:bg-primary/15',
-          folder.custom && 'text-warning/90',
-        )}
-        style={{ paddingLeft: 6 + level * 12 }}
-      >
-        {hasChildren ? (
-          <span onClick={(e) => { e.stopPropagation(); onToggle(folder.id) }} className="w-3 h-3 flex items-center justify-center text-muted-foreground">
-            {isOpen ? <ChevronRight className="w-3 h-3 rotate-90" /> : <ChevronRight className="w-3 h-3" />}
-          </span>
-        ) : (
-          <span className="w-3 h-3" />
-        )}
-        {isOpen && hasChildren ? (
-          <FolderOpen className={cn('w-3.5 h-3.5 flex-shrink-0', folder.custom ? 'text-warning' : 'text-warning/80')} />
-        ) : (
-          <Folder className={cn('w-3.5 h-3.5 flex-shrink-0', folder.custom ? 'text-warning' : 'text-warning/80')} />
-        )}
-        <span className="flex-1 text-left truncate">{folder.name}</span>
-      </button>
-      {hasChildren && isOpen && children.map((child) => (
-        <FolderNode
-          key={child.id}
-          folder={child}
-          level={level + 1}
-          selected={selected}
-          onSelect={onSelect}
-          expanded={expanded}
-          onToggle={onToggle}
-        />
-      ))}
-    </div>
-  )
-}
-
-// ============================================================================
-// FILE PREVIEW PANEL
-// ============================================================================
-
-function FilePreviewPanel({ file, onClose }: { file: DocFile; onClose: () => void }) {
-  const { Icon, color } = EXT_ICONS[file.ext]
-  const [zoom, setZoom] = useState(100)
-  const [rotation, setRotation] = useState(0)
-
-  return (
-    <aside className="w-[380px] flex-shrink-0 border-l border-border bg-background flex flex-col">
-      <div className="px-3 py-2 border-b border-border flex items-center gap-2">
-        <Icon className={cn('w-4 h-4', color)} />
-        <span className="text-mini font-medium truncate flex-1">{file.name}</span>
-        <button onClick={onClose} className="w-6 h-6 rounded hover:bg-accent flex items-center justify-center text-muted-foreground">
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-3">
-          {/* Preview area */}
-          <div className="aspect-[4/3] rounded-md border border-border bg-muted/30 flex items-center justify-center relative overflow-hidden">
-            <Icon className={cn('w-20 h-20', color, 'opacity-40')} />
-            <span className="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-background/80 text-muted-foreground uppercase">
-              {file.ext} · {file.sizeMB} MB
-            </span>
-          </div>
-
-          {/* Viewer controls */}
-          <div className="flex items-center gap-1">
-            <Button variant="outline" size="sm" className="btn-compact" onClick={() => setZoom((z) => Math.max(50, z - 25))}>
-              <ZoomOut className="w-3 h-3" />
-            </Button>
-            <span className="text-mini text-mono-num w-12 text-center tabular-nums">{zoom}%</span>
-            <Button variant="outline" size="sm" className="btn-compact" onClick={() => setZoom((z) => Math.min(200, z + 25))}>
-              <ZoomIn className="w-3 h-3" />
-            </Button>
-            <Button variant="outline" size="sm" className="btn-compact ml-1" onClick={() => setRotation((r) => r + 90)}>
-              <RotateCw className="w-3 h-3" />
-            </Button>
-            <Button variant="outline" size="sm" className="btn-compact ml-auto">
-              <Download className="w-3 h-3" />
-              <span className="hidden sm:inline">Tải xuống</span>
-            </Button>
-          </div>
-
-          {/* Meta */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-mini pt-1">
-            <Meta label="Phiên bản">
-              <span className="text-mono-num">v{file.version}</span>
-            </Meta>
-            <Meta label="Trạng thái">
-              <span className={cn('inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border', DOC_STATUS_STYLES[file.status])}>
-                {DOC_STATUS_LABELS[file.status]}
-              </span>
-            </Meta>
-            <Meta label="Kích thước">
-              <span className="text-mono-num">{file.sizeMB} MB</span>
-            </Meta>
-            <Meta label="Định dạng">
-              <span className="uppercase">{file.ext}</span>
-            </Meta>
-            <Meta label="Người tải lên" full>
-              <span>{file.uploadedBy}</span>
-            </Meta>
-            <Meta label="Thời điểm" full>
-              <span className="text-mono-num">{fmtDate(file.uploadedAt)}</span>
-            </Meta>
-            {file.wbsId && (
-              <Meta label="Hạng mục WBS" full>
-                <span className="text-mono-num">{file.wbsId}</span>
-              </Meta>
-            )}
-          </div>
-
-          {/* Tags */}
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 flex items-center gap-1">
-              <TagIcon className="w-2.5 h-2.5" /> Thẻ
-            </div>
-            <div className="flex items-center gap-1 flex-wrap">
-              {file.tags.map((t) => (
-                <Badge key={t} variant="secondary" className="text-[11px]">{t}</Badge>
-              ))}
-            </div>
-          </div>
-
-          {/* Version history */}
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 flex items-center gap-1">
-              <History className="w-2.5 h-2.5" /> Lịch sử phiên bản
-            </div>
-            <div className="space-y-1">
-              {Array.from({ length: file.version }).reverse().map((_, i) => {
-                const v = file.version - i
-                return (
-                  <div key={v} className="flex items-center gap-2 text-mini p-1.5 rounded hover:bg-accent/50">
-                    <span className="text-mono-num text-[11px] tabular-nums w-8">v{v}</span>
-                    <span className="text-muted-foreground text-[11px]">{file.uploadedBy}</span>
-                    <span className="ml-auto text-[11px] text-muted-foreground text-mono-num">
-                      {fmtDate(file.uploadedAt)}
-                    </span>
-                    {v === file.version && (
-                      <span className="text-[10px] px-1 py-0.5 rounded bg-success/10 text-success font-medium">Hiện tại</span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      </ScrollArea>
-    </aside>
-  )
-}
-
-function Meta({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
-  return (
-    <div className={full ? 'col-span-2' : ''}>
-      <div className="text-[11px] text-muted-foreground mb-0.5">{label}</div>
-      <div className="flex items-center gap-1">{children}</div>
-    </div>
-  )
-}
-
-function FolderPreviewPanel({
-  folder,
-  onOpen,
-  onClose,
-}: {
-  folder: DocFolder
-  onOpen: () => void
-  onClose: () => void
-}) {
-  const childFolders = DOC_FOLDERS.filter((f) => f.parentId === folder.id)
-  const childFiles = DOC_FILES.filter((f) => f.folderId === folder.id)
-  const totalSizeMB = childFiles.reduce((acc, f) => acc + f.sizeMB, 0)
-
-  return (
-    <aside className="w-[380px] flex-shrink-0 border-l border-border bg-background flex flex-col animate-in slide-in-from-right duration-200">
-      <div className="px-3 py-2 border-b border-border flex items-center gap-2">
-        <Folder className="w-4 h-4 text-warning" />
-        <span className="text-mini font-medium truncate flex-1">{folder.name}</span>
-        <button onClick={onClose} className="w-6 h-6 rounded hover:bg-accent flex items-center justify-center text-muted-foreground">
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-4">
-          {/* Icon Preview Area */}
-          <div className="aspect-[4/3] rounded-md border border-border bg-muted/30 flex flex-col items-center justify-center gap-2 relative overflow-hidden">
-            <Folder className="w-20 h-20 text-warning/80 opacity-60" />
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-background/80 text-muted-foreground uppercase">
-              Thư mục
-            </span>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center gap-2">
-            <Button size="sm" className="btn-compact flex-1" onClick={onOpen}>
-              <FolderOpen className="w-3.5 h-3.5" />
-              <span>Mở thư mục</span>
-            </Button>
-            <Button variant="outline" size="sm" className="btn-compact flex-1">
-              <Download className="w-3.5 h-3.5" />
-              <span>Tải xuống ZIP</span>
-            </Button>
-          </div>
-
-          {/* Meta Info */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-mini pt-1">
-            <Meta label="Loại thư mục">
-              <span>{folder.custom ? 'Tùy chỉnh (QC)' : 'Hệ thống'}</span>
-            </Meta>
-            <Meta label="Đường dẫn">
-              <span className="truncate">/{folder.name}</span>
-            </Meta>
-            <Meta label="Thư mục con">
-              <span className="text-mono-num font-semibold">{childFolders.length}</span>
-            </Meta>
-            <Meta label="Số lượng tệp">
-              <span className="text-mono-num font-semibold">{childFiles.length} tệp</span>
-            </Meta>
-            <Meta label="Tổng kích thước" full>
-              <span className="text-mono-num font-semibold">{totalSizeMB.toFixed(1)} MB</span>
-            </Meta>
-          </div>
-
-          {/* Activity Log */}
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5">
-              Hoạt động gần đây
-            </div>
-            <div className="space-y-2 text-mini">
-              <div className="flex items-start gap-2 p-1.5 rounded hover:bg-accent/40">
-                <span className="text-emerald-500 font-bold">●</span>
-                <div className="flex-1 min-w-0">
-                  <p className="truncate text-foreground">Thư mục được đồng bộ</p>
-                  <p className="text-[10px] text-muted-foreground">Bởi Hệ thống · 1 ngày trước</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ScrollArea>
-    </aside>
   )
 }

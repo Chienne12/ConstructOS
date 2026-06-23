@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { AppShell, type ViewKey } from "@/components/constructos/app-shell";
-import { DashboardView } from "@/components/constructos/view-dashboard";
-import { TasksView } from "@/components/constructos/view-tasks";
-import { ProjectsView } from "@/components/constructos/view-projects";
-import { DocumentsView } from "@/components/constructos/view-documents";
-import { PaymentsView } from "@/components/constructos/view-payments";
-import { CostingView } from "@/components/constructos/view-costing";
-import { ReceivablesView } from "@/components/constructos/view-receivables";
-import { TeamView } from "@/components/constructos/view-team";
-import { NotificationsCenter } from "@/components/constructos/view-notifications";
-import { RoleSwitcher } from "@/components/constructos/role-switcher";
+import { AppShell, type ViewKey } from "@/components/constructos/app-shell/app-shell";
+import { DashboardView } from "@/components/constructos/dashboard/dashboard-view";
+import { TasksView } from "@/components/constructos/tasks/tasks-view";
+import { ProjectsView } from "@/components/constructos/projects/projects-view";
+import { DocumentsView } from "@/components/constructos/documents/documents-view";
+import { PaymentsView } from "@/components/constructos/payments/payments-view";
+import { CostingView } from "@/components/constructos/costing/costing-view";
+import { ReceivablesView } from "@/components/constructos/receivables/receivables-view";
+import { TeamView } from "@/components/constructos/team/team-view";
+import { NotificationsCenter } from "@/components/constructos/notifications/notifications-view";
+import { RoleSwitcher } from "@/components/constructos/role-switcher/role-switcher";
 import {
   NOTIFICATIONS,
   ROLE_LABELS,
@@ -59,7 +59,7 @@ export default function App() {
           onSwitchRole={() => setShowRoleSwitcher(true)}
         >
           {view === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
-          {view === "tasks" && <TasksView />}
+          {view === "tasks" && <TasksView currentUser={currentUser} />}
           {view === "projects" && <ProjectsView />}
           {view === "documents" && <DocumentsView />}
           {view === "payments" && <PaymentsView />}

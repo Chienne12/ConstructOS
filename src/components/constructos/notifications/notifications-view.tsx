@@ -7,49 +7,30 @@ import {
   AlertTriangle,
   Clock,
   Mail,
-  Wallet,
-  Calculator,
-  CheckCircle2,
-  MessageSquare,
   Settings,
   Check,
   X,
 } from 'lucide-react'
-import { NOTIFICATIONS, fmtDateTime, fmtRelative, type Notification } from './data'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Switch } from '@/components/ui/switch'
 
-const KIND_ICONS = {
-  overdue: AlertTriangle,
-  due_soon: Clock,
-  assigned: CheckCircle2,
-  mention: MessageSquare,
-  payment: Wallet,
-  cost_alert: Calculator,
-  acceptance: CheckCircle2,
-} as const
+import { NOTIFICATIONS } from '../data'
 
-const KIND_LABELS = {
-  overdue: 'Quá hạn',
-  due_soon: 'Sắp đến hạn',
-  assigned: 'Giao việc',
-  mention: 'Nhắc đến',
-  payment: 'Thanh toán',
-  cost_alert: 'Cảnh báo chi phí',
-  acceptance: 'Nghiệm thu',
-} as const
+import { NotificationRow } from './components/notification-row'
+import { FilterPill } from './components/filter-pill'
+import { SettingRow } from './components/setting-row'
 
-const SEVERITY_STYLES = {
-  danger: { dot: 'bg-danger', text: 'text-danger', bg: 'bg-danger/5' },
-  warning: { dot: 'bg-warning', text: 'text-warning', bg: 'bg-warning/5' },
-  info: { dot: 'bg-info', text: 'text-info', bg: '' },
-} as const
-
-export function NotificationsCenter({ onClose, onMarkAllRead }: { onClose: () => void; onMarkAllRead: () => void }) {
+export function NotificationsCenter({
+  onClose,
+  onMarkAllRead,
+}: {
+  onClose: () => void
+  onMarkAllRead: () => void
+}) {
   const [filter, setFilter] = useState<'all' | 'unread' | 'overdue'>('all')
   const [dailyDigest, setDailyDigest] = useState(true)
-  const [emailOverdue, setEmailOverdue] = useState(true) // always true per FR-13 criterion 5
+  const [emailOverdue] = useState(true) // always true per FR-13 criterion 5
   const [digestTime, setDigestTime] = useState('08:00')
   const [weekdays, setWeekdays] = useState<Set<number>>(new Set([1, 2, 3, 4, 5, 6]))
 
@@ -75,7 +56,7 @@ export function NotificationsCenter({ onClose, onMarkAllRead }: { onClose: () =>
         <span className="text-mini text-muted-foreground">· {unread} chưa đọc</span>
         <div className="ml-auto flex items-center gap-1.5">
           <Button variant="outline" size="sm" className="btn-compact" onClick={onMarkAllRead}>
-            <Check className="w-3 h-3" />
+            <Check className="w-3.5 h-3.5" />
             Đánh dấu tất cả đã đọc
           </Button>
           <Button variant="ghost" size="sm" className="btn-compact" onClick={onClose}>
@@ -164,7 +145,7 @@ export function NotificationsCenter({ onClose, onMarkAllRead }: { onClose: () =>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-border">
+          <div className="pt-3 border-t border-border text-left">
             <h4 className="text-mini font-semibold mb-2">Lịch trình nhắc việc</h4>
             <div className="space-y-1.5 text-[11px] text-muted-foreground">
               <div className="flex items-center gap-2">
@@ -186,7 +167,7 @@ export function NotificationsCenter({ onClose, onMarkAllRead }: { onClose: () =>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-border">
+          <div className="pt-3 border-t border-border text-left">
             <h4 className="text-mini font-semibold mb-2 flex items-center gap-1">
               <Mail className="w-3 h-3" /> Kênh Email
             </h4>
@@ -195,65 +176,6 @@ export function NotificationsCenter({ onClose, onMarkAllRead }: { onClose: () =>
             </p>
           </div>
         </aside>
-      </div>
-    </div>
-  )
-}
-
-function NotificationRow({ n }: { n: Notification }) {
-  const Icon = KIND_ICONS[n.kind]
-  const styles = SEVERITY_STYLES[n.severity]
-  return (
-    <div className={cn('px-4 py-3 hover:bg-accent/40 row-hover', !n.read && styles.bg)}>
-      <div className="flex items-start gap-3">
-        <div className={cn('w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0', styles.text, 'bg-current/10')}>
-          <Icon className="w-3.5 h-3.5" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-smol font-medium">{n.title}</span>
-            {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
-            <span className={cn('text-[10px] px-1.5 py-0.5 rounded border', styles.text, 'border-current/30')}>
-              {KIND_LABELS[n.kind]}
-            </span>
-          </div>
-          <p className="text-mini text-muted-foreground mt-0.5">{n.body}</p>
-          <div className="text-[10px] text-muted-foreground/70 mt-1 flex items-center gap-2">
-            <span className="text-mono-num">{fmtDateTime(n.at)}</span>
-            <span>·</span>
-            <span>{fmtRelative(n.at)}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function FilterPill({ active, onClick, label, tone }: { active: boolean; onClick: () => void; label: string; tone?: 'danger' }) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        'btn-compact inline-flex items-center gap-1 px-2 rounded border text-mini',
-        active
-          ? tone === 'danger' ? 'bg-danger/10 text-danger border-danger/30' : 'bg-primary text-primary-foreground border-primary'
-          : 'bg-background text-muted-foreground border-border hover:bg-accent',
-      )}
-    >
-      {label}
-    </button>
-  )
-}
-
-function SettingRow({ label, desc, children }: { label: string; desc: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-2">
-      <div className="flex-1 min-w-0">
-        <div className="text-mini font-medium">{label}</div>
-        <div className="text-[11px] text-muted-foreground leading-snug">{desc}</div>
-      </div>
-      <div className="flex items-center gap-1 flex-shrink-0">
-        {children}
       </div>
     </div>
   )

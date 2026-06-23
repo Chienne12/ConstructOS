@@ -17,6 +17,7 @@ export type Role =
 
 export type TaskStatus = 'todo' | 'in_progress' | 'review' | 'done'
 export type Priority = 'critical' | 'high' | 'normal' | 'low' // Quan trọng & Khẩn cấp / Quan trọng / Bình thường / Thấp
+export type TaskKind = 'assigned' | 'personal' // Được giao vs Cá nhân
 export type ProjectStatus = 'on_track' | 'at_risk' | 'delayed' | 'completed'
 
 export type PaymentStatus =
@@ -75,12 +76,29 @@ export interface WBNode {
   children?: WBNode[]
 }
 
+export interface TaskActivity {
+  id: string
+  action: string
+  actorName: string
+  at: string
+}
+
+export interface TaskComment {
+  id: string
+  body: string
+  actorName: string
+  actorInitials: string
+  actorColor: string
+  at: string
+}
+
 export interface Task {
   id: string
   title: string
   description: string
   status: TaskStatus
   priority: Priority
+  kind: TaskKind        // 'assigned' = được giao bởi PM/người khác | 'personal' = cá nhân tự tạo
   projectId: string
   projectName: string
   wbsId?: string
@@ -92,6 +110,10 @@ export interface Task {
   attachments: number
   comments: number
   createdBy: string
+  activities?: TaskActivity[]
+  commentsList?: TaskComment[]
+  progress?: number
+  documentIds?: string[]
 }
 
 export interface DocFile {
@@ -626,6 +648,32 @@ export const WBS_P1: WBNode[] = [
   },
 ]
 
+/** Flatten WBS tree into a flat list with depth info — for dropdown selectors */
+export interface FlatWBSNode {
+  id: string
+  name: string
+  type: 'phase' | 'item' | 'task'
+  depth: number   // 0 = phase, 1 = item, 2 = sub-task ...
+  fullPath: string // e.g. "Giai đoạn 3 > Tầng 11–18 (tháp A)"
+}
+
+export function flattenWBS(nodes: WBNode[], depth = 0, parentPath = ''): FlatWBSNode[] {
+  const result: FlatWBSNode[] = []
+  for (const node of nodes) {
+    const fullPath = parentPath ? `${parentPath} › ${node.name}` : node.name
+    result.push({ id: node.id, name: node.name, type: node.type, depth, fullPath })
+    if (node.children) {
+      result.push(...flattenWBS(node.children, depth + 1, fullPath))
+    }
+  }
+  return result
+}
+
+/** Map projectId → WBS tree (hiện tại chỉ có p1) */
+export const WBS_BY_PROJECT: Record<string, WBNode[]> = {
+  p1: WBS_P1,
+}
+
 // ============================================================================
 // TASKS — Kanban
 // ============================================================================
@@ -637,6 +685,7 @@ export const TASKS: Task[] = [
     description: 'Kiểm tra đồng bộ giữa bản vẽ kiến trúc, kết cấu và MEP tại tầng 11–18.',
     status: 'in_progress',
     priority: 'high',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     wbsId: 'w3.4',
@@ -655,6 +704,7 @@ export const TASKS: Task[] = [
     description: 'Phối hợp nhà thầu phụ bê tông; kiểm tra chất lượng cốt thép trước khi đổ.',
     status: 'in_progress',
     priority: 'critical',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     wbsId: 'w3.4',
@@ -673,6 +723,7 @@ export const TASKS: Task[] = [
     description: 'Thi công ống cấp nước lạnh/nóng và ống thoát nước theo bản vẽ MEP.',
     status: 'todo',
     priority: 'normal',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     wbsId: 'w3.6',
@@ -691,6 +742,7 @@ export const TASKS: Task[] = [
     description: 'Đo đạc biến dạng vách vây, đối chiếu với ngưỡng cảnh báo.',
     status: 'review',
     priority: 'high',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     wbsId: 'w2.1',
@@ -709,6 +761,7 @@ export const TASKS: Task[] = [
     description: 'Nhập % hoàn thành thực tế cho các hạng mục; làm mới đường găng.',
     status: 'todo',
     priority: 'normal',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     assigneeIds: ['u2'],
@@ -726,6 +779,7 @@ export const TASKS: Task[] = [
     description: 'Phê duyệt hồ sơ nghiệm thu hệ thống PCCC tại tầng hầm B1, B2.',
     status: 'review',
     priority: 'critical',
+    kind: 'assigned',
     projectId: 'p2',
     projectName: 'Garden Mall',
     assigneeIds: ['u2', 'u8'],
@@ -743,6 +797,7 @@ export const TASKS: Task[] = [
     description: 'Chuẩn bị hồ sơ yêu cầu thanh toán mốc nghiệm thu tầng 3.',
     status: 'in_progress',
     priority: 'high',
+    kind: 'assigned',
     projectId: 'p2',
     projectName: 'Garden Mall',
     assigneeIds: ['u6'],
@@ -760,6 +815,7 @@ export const TASKS: Task[] = [
     description: 'Lập Budget chi tiết theo 5 khoản mục cho giai đoạn hoàn thiện.',
     status: 'todo',
     priority: 'high',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     assigneeIds: ['u6'],
@@ -777,6 +833,7 @@ export const TASKS: Task[] = [
     description: 'Đề xuất phương án gom nguồn lực để giảm trễ 14 ngày.',
     status: 'in_progress',
     priority: 'critical',
+    kind: 'assigned',
     projectId: 'p3',
     projectName: 'Riverside Tower',
     assigneeIds: ['u2'],
@@ -794,6 +851,7 @@ export const TASKS: Task[] = [
     description: 'Bàn giao cho nhà thầu phụ thi công tháp B.',
     status: 'done',
     priority: 'normal',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     assigneeIds: ['u4'],
@@ -811,6 +869,7 @@ export const TASKS: Task[] = [
     description: 'Trình bày tiến độ, vướng mắc, đề xuất với Chủ đầu tư.',
     status: 'done',
     priority: 'high',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     assigneeIds: ['u2'],
@@ -828,6 +887,7 @@ export const TASKS: Task[] = [
     description: 'Nhập 23 phiếu chi vật tư vào hệ thống Costing.',
     status: 'todo',
     priority: 'normal',
+    kind: 'assigned',
     projectId: 'p1',
     projectName: 'Diamond Park — Phase 1',
     assigneeIds: ['u6'],
@@ -838,6 +898,61 @@ export const TASKS: Task[] = [
     attachments: 23,
     comments: 0,
     createdBy: 'u2',
+  },
+  // ---------- Personal Tasks (cá nhân tự note) ----------
+  {
+    id: 't13',
+    title: 'Nhắc anh Dũng gửi báo giá thép tháng 7',
+    description: 'Gọi điện hoặc nhắn Zalo cho KS Dũng lấy bảng giá thép mới.',
+    status: 'todo',
+    priority: 'normal',
+    kind: 'personal',
+    projectId: 'p1',
+    projectName: 'Diamond Park — Phase 1',
+    assigneeIds: ['u3'],
+    watcherIds: [],
+    startDate: '2026-06-23',
+    dueDate: '2026-06-25',
+    tags: ['Nhắc việc'],
+    attachments: 0,
+    comments: 0,
+    createdBy: 'u3',
+  },
+  {
+    id: 't14',
+    title: 'Kiểm tra lại hợp đồng thầu phụ MEP',
+    description: 'Xem lại các điều khoản thanh toán theo đợt, đối chiếu phụ lục giá.',
+    status: 'in_progress',
+    priority: 'high',
+    kind: 'personal',
+    projectId: 'p1',
+    projectName: 'Diamond Park — Phase 1',
+    assigneeIds: ['u2'],
+    watcherIds: [],
+    startDate: '2026-06-20',
+    dueDate: '2026-06-24',
+    tags: ['Hợp đồng', 'Ghi chú'],
+    attachments: 0,
+    comments: 0,
+    createdBy: 'u2',
+  },
+  {
+    id: 't15',
+    title: 'Mua đồ bảo hộ mới cho đội thi công tầng 15',
+    description: 'Mũ bảo hiểm, găng tay, giày — liên hệ bộ phận mua sắm.',
+    status: 'todo',
+    priority: 'low',
+    kind: 'personal',
+    projectId: 'p1',
+    projectName: 'Diamond Park — Phase 1',
+    assigneeIds: ['u3'],
+    watcherIds: [],
+    startDate: '2026-06-22',
+    dueDate: '2026-06-30',
+    tags: ['An toàn', 'Nhắc việc'],
+    attachments: 0,
+    comments: 0,
+    createdBy: 'u3',
   },
 ]
 

@@ -1,0 +1,8 @@
+Tìm  hiểu : 
+360 quản lý xây dựng :
+link yotube : https://www.youtube.com/watch?v=RtrrHGZHnqg  -- giới thiệu về app
+link Phần mềm : https://nghiemthuxaydung.com/phan-mem-quan-ly-du-an-360-va-lap-phap-ly-cho-cdt-voi-tu-van-qlda-tu-dong-hoa_sp3 -- trong này đã có những màn hình để tham khảo và 1 số logic quản lý của app có thể tham khảo để thiết kế base cho app . 
+Tìm hiểu được các thuật ngữ như  :
+Bim - Building Information Modeling – Mô hình thông tin xây dựng – Mô hình hóa xây dựng theo nhiều chiều 
+Giải pháp ERP nhưng giải pháp này là 1 phương pháp quản lý trung công việc  . 
+ 
